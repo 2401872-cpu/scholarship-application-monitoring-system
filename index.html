@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>University of Batangas — Scholarship Application and Monitoring System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ubMaroon: '#7B1113',
+            ubMaroonDark: '#5A0C0E',
+            ubGold: '#F4C430',
+            ubGoldLight: '#FDE68A',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    .nav-active { border-bottom: 3px solid #F4C430; color: #F4C430 !important; }
+  </style>
+</head>
+<body class="bg-gray-100 text-gray-800 min-h-screen flex flex-col">
+
+  <!-- ==================== 1. LOGIN SCREEN (SPLIT DESIGN) ==================== -->
+  <div id="screen-login" class="min-h-screen flex flex-col md:flex-row bg-gray-100">
+    <!-- Left Maroon Hero Panel -->
+    <div class="w-full md:w-5/12 bg-ubMaroon text-white flex flex-col justify-center items-center p-10 text-center border-b-8 md:border-b-0 md:border-r-8 border-ubGold shadow-xl">
+      <!-- UB Official Logo (Falls back to custom UB Crest if ub-logo.png is not in folder) -->
+      <div class="w-32 h-32 rounded-full bg-ubGold p-1.5 shadow-2xl mb-6 flex items-center justify-center overflow-hidden border-4 border-white">
+        <img src="ub-logo.png" alt="University of Batangas Logo" class="w-full h-full object-contain rounded-full"
+             onerror="this.style.display='none'; document.getElementById('fallback-crest-login').classList.remove('hidden');" />
+        <div id="fallback-crest-login" class="hidden w-full h-full rounded-full bg-ubGold flex flex-col items-center justify-center text-ubMaroon font-extrabold leading-tight">
+          <span class="text-xs tracking-widest">UB</span>
+          <span class="text-2xl">♛</span>
+          <span class="text-[10px]">1946</span>
+        </div>
+      </div>
+
+      <h1 class="text-2xl md:text-3xl font-extrabold tracking-wide uppercase">University of Batangas</h1>
+      <p class="text-ubGoldLight text-sm mt-1 font-medium">Admissions and Scholarship Office</p>
+      <div class="w-16 h-1 bg-ubGold my-5 rounded"></div>
+      <h2 class="text-xl font-bold text-ubGold">Scholarship Application &amp;<br/>Monitoring System</h2>
+      <p class="text-xs text-gray-200 mt-4 max-w-xs leading-relaxed">
+        Centralized online portal for scholarship discovery, digital document submission, and real-time application tracking.
+      </p>
+    </div>
+
+    <!-- Right Login Form Card -->
+    <div class="w-full md:w-7/12 flex items-center justify-center p-6 md:p-12">
+      <div class="bg-white rounded-2xl shadow-lg border border-gray-200 w-full max-w-md p-8">
+        <h3 class="text-2xl font-extrabold text-ubMaroon">Welcome Back</h3>
+        <p class="text-xs text-gray-500 mt-1 mb-6">Sign in using your UB Student ID or Coordinator Employee ID</p>
+
+        <form onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Account Role</label>
+            <select id="login-role" onchange="autofillDemoCredentials()" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm font-semibold text-gray-800 focus:outline-none focus:border-ubMaroon">
+              <option value="student">Student</option>
+              <option value="coordinator">Scholarship Coordinator</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Student ID / Employee ID</label>
+            <input type="text" id="login-id" value="2024-00142" required class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-ubMaroon" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Password</label>
+            <input type="password" id="login-password" value="ubstudent2026" required class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-ubMaroon" />
+          </div>
+
+          <button type="submit" class="w-full bg-ubMaroon hover:bg-ubMaroonDark text-ubGold font-extrabold py-3 rounded-lg text-sm tracking-wider shadow-md transition">
+            SIGN IN
+          </button>
+        </form>
+
+        <div class="mt-6 pt-4 border-t border-gray-100 text-center">
+          <button onclick="openRegisterModal()" class="text-xs font-bold text-ubMaroon hover:underline">
+            New Student Applicant? Register Student Account
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. STUDENT PORTAL APP SHELL ==================== -->
+  <div id="screen-student" class="hidden min-h-screen flex flex-col">
+    <!-- Maroon & Gold Top Navbar -->
+    <header class="bg-ubMaroon text-white border-b-4 border-ubGold shadow-md sticky top-0 z-40">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-4">
+        <div class="flex items-center space-x-3">
+          <div class="w-11 h-11 rounded-full bg-ubGold p-0.5 border-2 border-white flex items-center justify-center overflow-hidden shadow">
+            <img src="ub-logo.png" alt="UB Logo" class="w-full h-full object-contain rounded-full"
+                 onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+            <span class="hidden text-ubMaroon font-extrabold text-sm">UB</span>
+          </div>
+          <div>
+            <h1 class="text-base md:text-lg font-extrabold leading-tight">UB Scholarship Portal</h1>
+            <p class="text-[11px] text-ubGoldLight">University of Batangas • Student Module</p>
+          </div>
+        </div>
+
+        <!-- Desktop & Mobile Nav Links -->
+        <nav class="flex flex-wrap items-center gap-4 md:gap-6 text-xs md:text-sm font-bold">
+          <button id="snav-dashboard" onclick="switchStudentPage('dashboard')" class="py-1 text-white hover:text-ubGold nav-active">Dashboard</button>
+          <button id="snav-apply" onclick="switchStudentPage('apply')" class="py-1 text-white hover:text-ubGold">Available Scholarships &amp; Apply</button>
+          <button id="snav-status" onclick="switchStudentPage('status')" class="py-1 text-white hover:text-ubGold">Track Status</button>
+          <button onclick="logout()" class="bg-ubGold text-ubMaroon px-3 py-1.5 rounded-md text-xs font-extrabold hover:bg-yellow-300 shadow">
+            Logout
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto w-full px-4 py-6 flex-1">
+
+      <!-- ===== PAGE 2A: STUDENT DASHBOARD ===== -->
+      <section id="spage-dashboard" class="space-y-6">
+        <!-- Profile Banner -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 flex flex-wrap justify-between items-center gap-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-ubMaroon" id="student-welcome-name">Welcome, Juan Dela Cruz</h2>
+            <p class="text-xs md:text-sm text-gray-600 mt-0.5" id="student-welcome-meta">
+              Student ID: 2024-00142 &nbsp;•&nbsp; BS Information Technology (3rd Year) &nbsp;•&nbsp; AY 2026–2027
+            </p>
+          </div>
+          <span class="bg-red-50 text-ubMaroon border border-red-200 text-xs font-bold px-3 py-1.5 rounded-full">
+            Account Verified
+          </span>
+        </div>
+
+        <!-- 3 KPI Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="bg-white rounded-xl shadow-sm border-2 border-ubGold p-5 text-center">
+            <p class="text-xs font-bold text-gray-500 uppercase">Available Scholarships</p>
+            <p id="kpi-stud-programs" class="text-2xl font-extrabold text-ubMaroon mt-2">3 Open Programs</p>
+          </div>
+          <div class="bg-white rounded-xl shadow-sm border-2 border-ubMaroon p-5 text-center">
+            <p class="text-xs font-bold text-gray-500 uppercase">My Submitted Applications</p>
+            <p id="kpi-stud-apps" class="text-2xl font-extrabold text-ubMaroon mt-2">2 Applications</p>
+          </div>
+          <div class="bg-white rounded-xl shadow-sm border-2 border-emerald-500 p-5 text-center">
+            <p class="text-xs font-bold text-gray-500 uppercase">Application Progress</p>
+            <p id="kpi-stud-progress" class="text-xl font-extrabold text-emerald-700 mt-2">1 Approved • 1 Incomplete</p>
+          </div>
+        </div>
+
+        <!-- Recent Notifications Feed -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+          <h3 class="text-base font-extrabold text-ubMaroon mb-4">Recent Notifications &amp; Status Updates</h3>
+          <div id="student-notifications-list" class="space-y-3">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- 3 Quick Action Buttons -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <button onclick="switchStudentPage('apply')" class="bg-ubMaroon hover:bg-ubMaroonDark text-ubGold font-extrabold py-3.5 rounded-xl text-sm shadow transition">
+            Browse Available Scholarships
+          </button>
+          <button onclick="switchStudentPage('apply')" class="bg-ubGold hover:bg-yellow-300 text-ubMaroon font-extrabold py-3.5 rounded-xl text-sm shadow transition">
+            Apply &amp; Upload Documents
+          </button>
+          <button onclick="switchStudentPage('status')" class="bg-gray-800 hover:bg-gray-700 text-white font-extrabold py-3.5 rounded-xl text-sm shadow transition">
+            Track My Application Status
+          </button>
+        </div>
+      </section>
+
+      <!-- ===== PAGE 2B: AVAILABLE SCHOLARSHIPS & ONLINE APPLICATION FORM ===== -->
+      <section id="spage-apply" class="hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left Column: Available Scholarships (5 cols) -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="flex justify-between items-center">
+              <h3 class="text-base font-extrabold text-ubMaroon">1. Available Scholarships</h3>
+              <span class="text-[11px] bg-amber-100 text-ubMaroon font-bold px-2.5 py-0.5 rounded-full">PP-01 Solution</span>
+            </div>
+            <div id="scholarship-list-container" class="space-y-4">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Right Column: Application Form & Requirement Upload (7 cols) -->
+          <div class="lg:col-span-7">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+              <div class="flex justify-between items-center border-b pb-3 mb-5">
+                <h3 class="text-base font-extrabold text-ubMaroon">2. Application Form &amp; Requirement Upload</h3>
+                <span class="text-[11px] bg-emerald-100 text-emerald-800 font-bold px-2.5 py-0.5 rounded-full">PP-02 Solution</span>
+              </div>
+
+              <form id="online-app-form" onsubmit="handleApplicationSubmit(event)" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Selected Scholarship Program *</label>
+                  <select id="form-program-select" onchange="syncSelectedProgramCard()" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm font-bold text-ubMaroon focus:outline-none focus:border-ubMaroon">
+                    <!-- Rendered by JS -->
+                  </select>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Applicant Name</label>
+                    <input type="text" id="form-stud-name" value="Juan Dela Cruz" readonly class="w-full bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-xs text-gray-700 font-semibold" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Student ID &amp; Course</label>
+                    <input type="text" id="form-stud-id" value="2024-00142 • BSIT - 3rd Year" readonly class="w-full bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-xs text-gray-700 font-semibold" />
+                  </div>
+                </div>
+
+                <!-- Dynamic Checklist Alert -->
+                <div id="form-dynamic-criteria" class="bg-amber-50 border border-ubGold rounded-lg p-3.5 text-xs text-ubMaroon">
+                  <!-- Rendered by JS -->
+                </div>
+
+                <!-- File Attachment Inputs -->
+                <div class="space-y-2.5">
+                  <p class="text-xs font-bold text-gray-700 uppercase">Attach Required Documents (PDF / JPG / PNG):</p>
+
+                  <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3 flex flex-wrap justify-between items-center gap-2">
+                    <div>
+                      <p class="text-xs font-bold text-emerald-950">1. Accomplished Application Form (with Signatures) *</p>
+                      <p class="text-[11px] text-emerald-700">Must bear both student and parent/guardian signatures</p>
+                    </div>
+                    <input type="file" required class="text-xs text-gray-700" />
+                  </div>
+
+                  <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3 flex flex-wrap justify-between items-center gap-2">
+                    <div>
+                      <p class="text-xs font-bold text-emerald-950">2. Barangay Certificate of Indigency / Income Proof *</p>
+                      <p class="text-[11px] text-emerald-700">Signed with official dry seal or BIR ITR</p>
+                    </div>
+                    <input type="file" required class="text-xs text-gray-700" />
+                  </div>
+
+                  <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3 flex flex-wrap justify-between items-center gap-2">
+                    <div>
+                      <p class="text-xs font-bold text-emerald-950">3. Certified Report Card / Transcript of Records (TOR) *</p>
+                      <p class="text-[11px] text-emerald-700">Latest semester grade evaluation</p>
+                    </div>
+                    <input type="file" required class="text-xs text-gray-700" />
+                  </div>
+                </div>
+
+                <label class="flex items-center space-x-2 pt-1 text-xs text-gray-700">
+                  <input type="checkbox" required class="rounded text-ubMaroon" />
+                  <span>I certify that all attached documents and signatures are complete and authentic.</span>
+                </label>
+
+                <button type="submit" class="w-full bg-ubMaroon hover:bg-ubMaroonDark text-ubGold font-extrabold py-3.5 rounded-lg text-sm tracking-wide shadow transition">
+                  SUBMIT APPLICATION
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== PAGE 2C: APPLICATION STATUS TRACKER ===== -->
+      <section id="spage-status" class="hidden space-y-6">
+        <!-- 4-Step Live Progress Bar -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+          <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
+            <h3 id="tracker-highlight-title" class="text-base font-extrabold text-ubMaroon">
+              Live Progress: APP-2026-001 (Academic Excellence Scholarship)
+            </h3>
+            <span class="text-[11px] bg-purple-100 text-purple-800 font-bold px-3 py-1 rounded-full">PP-03 Real-Time Monitoring</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-center">
+            <div class="bg-ubMaroon text-white rounded-lg p-3.5 shadow-sm">
+              <p class="text-xs font-extrabold">Step 1: Submitted Online</p>
+              <p class="text-[11px] text-ubGoldLight mt-1">✔ Oct 10, 2026</p>
+            </div>
+            <div class="bg-ubMaroon text-white rounded-lg p-3.5 shadow-sm">
+              <p class="text-xs font-extrabold">Step 2: Docs &amp; Signatures</p>
+              <p class="text-[11px] text-ubGoldLight mt-1">✔ Verified Complete</p>
+            </div>
+            <div class="bg-ubMaroon text-white rounded-lg p-3.5 shadow-sm">
+              <p class="text-xs font-extrabold">Step 3: Coordinator Review</p>
+              <p class="text-[11px] text-ubGoldLight mt-1">✔ Evaluation Done</p>
+            </div>
+            <div class="bg-ubGold text-ubMaroon border-2 border-ubMaroon rounded-lg p-3.5 shadow-sm">
+              <p class="text-xs font-extrabold">Step 4: Final Decision</p>
+              <p class="text-xs font-extrabold mt-1">★ APPROVED</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Applications Table -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+          <h3 class="text-base font-extrabold text-ubMaroon mb-4">My Submitted Applications</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-ubMaroon text-ubGold uppercase">
+                  <th class="py-3 px-4 border border-red-900">App ID</th>
+                  <th class="py-3 px-4 border border-red-900">Scholarship Program</th>
+                  <th class="py-3 px-4 border border-red-900">Date Submitted</th>
+                  <th class="py-3 px-4 border border-red-900">Doc Check</th>
+                  <th class="py-3 px-4 border border-red-900">Status</th>
+                  <th class="py-3 px-4 border border-red-900">Coordinator Remarks</th>
+                </tr>
+              </thead>
+              <tbody id="student-status-tbody" class="divide-y divide-gray-200">
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== 3. COORDINATOR DASHBOARD APP SHELL ==================== -->
+  <div id="screen-coordinator" class="hidden min-h-screen flex flex-col">
+    <!-- Maroon & Gold Header -->
+    <header class="bg-ubMaroon text-white border-b-4 border-ubGold shadow-md sticky top-0 z-40">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-4">
+        <div class="flex items-center space-x-3">
+          <div class="w-11 h-11 rounded-full bg-ubGold p-0.5 border-2 border-white flex items-center justify-center overflow-hidden shadow">
+            <img src="ub-logo.png" alt="UB Logo" class="w-full h-full object-contain rounded-full"
+                 onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+            <span class="hidden text-ubMaroon font-extrabold text-sm">UB</span>
+          </div>
+          <div>
+            <h1 class="text-base md:text-lg font-extrabold leading-tight">UB Scholarship Office — Coordinator Dashboard</h1>
+            <p class="text-[11px] text-ubGoldLight">Coordinator: Elena Reyes (EMP-108) • Admissions &amp; Scholarship Office</p>
+          </div>
+        </div>
+
+        <div class="flex items-center space-x-3">
+          <button onclick="openAddProgramModal()" class="bg-ubGold hover:bg-yellow-300 text-ubMaroon font-extrabold px-3.5 py-2 rounded-lg text-xs shadow">
+            + Add Scholarship Program
+          </button>
+          <button onclick="logout()" class="bg-red-950 hover:bg-red-900 text-white border border-red-700 px-3.5 py-2 rounded-lg text-xs font-bold">
+            Logout
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto w-full px-4 py-6 flex-1 space-y-6">
+      <!-- 4 KPI Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="bg-white rounded-xl shadow-sm border-2 border-ubMaroon p-4 text-center">
+          <p class="text-[11px] font-bold text-gray-500 uppercase">Total Applicants</p>
+          <p id="ckpi-total" class="text-2xl font-extrabold text-ubMaroon mt-1">4</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm border-2 border-amber-500 p-4 text-center">
+          <p class="text-[11px] font-bold text-gray-500 uppercase">Pending Review</p>
+          <p id="ckpi-pending" class="text-2xl font-extrabold text-amber-600 mt-1">1</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm border-2 border-red-500 p-4 text-center">
+          <p class="text-[11px] font-bold text-gray-500 uppercase">Incomplete Docs</p>
+          <p id="ckpi-incomplete" class="text-2xl font-extrabold text-red-600 mt-1">2</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm border-2 border-emerald-500 p-4 text-center">
+          <p class="text-[11px] font-bold text-gray-500 uppercase">Approved</p>
+          <p id="ckpi-approved" class="text-2xl font-extrabold text-emerald-700 mt-1">1</p>
+        </div>
+      </div>
+
+      <!-- Submitted Applications Review Table -->
+      <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+        <div class="flex flex-wrap justify-between items-center mb-4 gap-3">
+          <h3 class="text-base font-extrabold text-ubMaroon">Submitted Student Applications &amp; Verification</h3>
+          <div class="flex items-center space-x-2">
+            <label class="text-xs font-bold text-gray-600">Filter:</label>
+            <select id="coord-status-filter" onchange="renderCoordinatorTable()" class="border border-gray-300 rounded-lg px-3 py-1.5 text-xs font-semibold">
+              <option value="ALL">All Applications</option>
+              <option value="Pending">Pending Review</option>
+              <option value="Incomplete">Incomplete Docs</option>
+              <option value="Approved">Approved</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-ubMaroon text-ubGold uppercase">
+                <th class="py-3 px-3 border border-red-900">App ID</th>
+                <th class="py-3 px-3 border border-red-900">Student Name &amp; ID</th>
+                <th class="py-3 px-3 border border-red-900">Scholarship Program</th>
+                <th class="py-3 px-3 border border-red-900">Doc Flag</th>
+                <th class="py-3 px-3 border border-red-900">Status</th>
+                <th class="py-3 px-3 border border-red-900 text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="coord-applications-tbody" class="divide-y divide-gray-200">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Bottom Report Export Bar -->
+        <div class="mt-6 pt-4 border-t border-gray-100 flex flex-wrap justify-between items-center gap-3">
+          <p class="text-xs text-gray-500">Process 6.0: Export verified applicant records for Admissions &amp; Scholarship Office reporting.</p>
+          <button onclick="exportReportCSV()" class="bg-ubMaroon hover:bg-ubMaroonDark text-ubGold font-extrabold px-5 py-2.5 rounded-lg text-xs shadow">
+            Generate Summary Report (Download CSV)
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: VERIFY & UPDATE STATUS ==================== -->
+  <div id="modal-verify" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border-t-8 border-ubMaroon">
+      <div class="flex justify-between items-center border-b pb-3 mb-4">
+        <h3 class="text-base font-extrabold text-ubMaroon">Document &amp; Signature Verification</h3>
+        <button onclick="closeVerifyModal()" class="text-gray-400 hover:text-gray-700 font-bold text-xl">&times;</button>
+      </div>
+
+      <div id="verify-modal-meta" class="bg-gray-50 p-3.5 rounded-lg border text-xs space-y-1 mb-4">
+        <!-- Rendered by JS -->
+      </div>
+
+      <div class="space-y-2 text-xs mb-4">
+        <p class="font-extrabold text-gray-700 uppercase">Checklist (Check if complete &amp; properly signed):</p>
+        <label class="flex items-center space-x-2">
+          <input type="checkbox" id="vchk-1" />
+          <span>Accomplished Application Form (Student &amp; Parent Signatures Present)</span>
+        </label>
+        <label class="flex items-center space-x-2">
+          <input type="checkbox" id="vchk-2" />
+          <span>Barangay Certificate of Indigency / Income Proof (Official Seal Present)</span>
+        </label>
+        <label class="flex items-center space-x-2">
+          <input type="checkbox" id="vchk-3" />
+          <span>Certified Report Card / Transcript of Records (Verified)</span>
+        </label>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-gray-700 uppercase mb-1">Update Application Status</label>
+          <select id="verify-status-select" class="w-full border border-gray-300 rounded-lg px-3 py-2 font-bold">
+            <option value="Approved">Approved (Qualified)</option>
+            <option value="Incomplete">Incomplete (Missing Document / Signature)</option>
+            <option value="Pending">Pending Review</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-bold text-gray-700 uppercase mb-1">Coordinator Remarks (Visible on Student Portal)</label>
+          <textarea id="verify-remarks-input" rows="2" class="w-full border border-gray-300 rounded-lg px-3 py-2" placeholder="Specify missing signatures, documents, or next instructions..."></textarea>
+        </div>
+      </div>
+
+      <div class="mt-5 flex justify-end space-x-2">
+        <button onclick="closeVerifyModal()" class="px-4 py-2 border border-gray-300 rounded-lg text-xs font-bold text-gray-600">Cancel</button>
+        <button onclick="saveVerificationUpdate()" class="px-5 py-2 bg-ubMaroon text-ubGold rounded-lg text-xs font-extrabold shadow">
+          Update &amp; Notify Student
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD SCHOLARSHIP PROGRAM ==================== -->
+  <div id="modal-add-program" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border-t-8 border-ubGold">
+      <div class="flex justify-between items-center border-b pb-3 mb-4">
+        <h3 class="text-base font-extrabold text-ubMaroon">Publish New Scholarship Program</h3>
+        <button onclick="closeAddProgramModal()" class="text-gray-400 hover:text-gray-700 font-bold text-xl">&times;</button>
+      </div>
+      <form onsubmit="handleAddProgram(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-gray-700 uppercase mb-1">Program Name</label>
+          <input type="text" id="new-prog-title" required placeholder="e.g., Presidential Leadership Grant" class="w-full border rounded-lg px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-bold text-gray-700 uppercase mb-1">Category</label>
+          <select id="new-prog-cat" class="w-full border rounded-lg px-3 py-2">
+            <option value="Internal">Internal Scholarship</option>
+            <option value="External">External Scholarship</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-gray-700 uppercase mb-1">Eligibility Criteria</label>
+          <input type="text" id="new-prog-elig" required placeholder="e.g., GWA 1.75 or higher; active student leader" class="w-full border rounded-lg px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-bold text-gray-700 uppercase mb-1">Required Documents</label>
+          <input type="text" id="new-prog-req" required placeholder="e.g., Application Form, Report Card, Recommendation Letter" class="w-full border rounded-lg px-3 py-2" />
+        </div>
+        <div class="pt-3 flex justify-end space-x-2">
+          <button type="button" onclick="closeAddProgramModal()" class="px-4 py-2 border rounded-lg font-bold text-gray-600">Cancel</button>
+          <button type="submit" class="px-5 py-2 bg-ubMaroon text-ubGold rounded-lg font-extrabold">Publish Program</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: REGISTER STUDENT ACCOUNT ==================== -->
+  <div id="modal-register" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border-t-8 border-ubMaroon">
+      <div class="flex justify-between items-center border-b pb-3 mb-4">
+        <h3 class="text-base font-extrabold text-ubMaroon">Student Account Registration</h3>
+        <button onclick="closeRegisterModal()" class="text-gray-400 hover:text-gray-700 font-bold text-xl">&times;</button>
+      </div>
+      <form onsubmit="handleRegisterStudent(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-gray-700 uppercase mb-1">Student ID</label>
+          <input type="text" id="reg-id" required placeholder="e.g., 2024-00555" class="w-full border rounded-lg px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-bold text-gray-700 uppercase mb-1">Full Name</label>
+          <input type="text" id="reg-name" required placeholder="e.g., Miguelito Ramos" class="w-full border rounded-lg px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-bold text-gray-700 uppercase mb-1">Program &amp; Year Level</label>
+          <input type="text" id="reg-course" required placeholder="e.g., BS Computer Science - 2nd Year" class="w-full border rounded-lg px-3 py-2" />
+        </div>
+        <div class="pt-3 flex justify-end space-x-2">
+          <button type="button" onclick="closeRegisterModal()" class="px-4 py-2 border rounded-lg font-bold text-gray-600">Cancel</button>
+          <button type="submit" class="px-5 py-2 bg-ubMaroon text-ubGold rounded-lg font-extrabold">Create &amp; Sign In</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT DATA & LOGIC ==================== -->
+  <script>
+    // D1: SCHOLARSHIP PROGRAMS
+    let programs = [
+      {
+        id: "SCH-01",
+        type: "Internal",
+        name: "Academic Excellence Scholarship",
+        eligibility: "GWA 1.50 or higher; full regular load",
+        requiredDocs: "Application Form, Certified Report Card / TOR"
+      },
+      {
+        id: "SCH-02",
+        type: "Internal",
+        name: "Financial Assistance Grant (Indigency)",
+        eligibility: "Family Income < ₱250k; GWA 2.25+",
+        requiredDocs: "Application Form, Barangay Indigency, Parents' ITR, Report Card"
+      },
+      {
+        id: "SCH-03",
+        type: "External",
+        name: "CHED Tertiary Education Subsidy (TES)",
+        eligibility: "Qualified degree program; subject to slot validation",
+        requiredDocs: "TES Form, Certificate of Indigency, Valid School ID"
+      }
+    ];
+
+    // D3 & D4: APPLICATIONS & EVALUATION RECORDS (Made-up Sample Data)
+    let records = [
+      {
+        appId: "APP-2026-001",
+        studentId: "2024-00142",
+        studentName: "Juan Dela Cruz",
+        programName: "Academic Excellence Scholarship",
+        dateSubmitted: "Oct 10, 2026",
+        docFlag: "Complete",
+        status: "Approved",
+        remarks: "Qualified. Attend Orientation on Oct 25."
+      },
+      {
+        appId: "APP-2026-004",
+        studentId: "2024-00142",
+        studentName: "Juan Dela Cruz",
+        programName: "Financial Assistance Grant (Indigency)",
+        dateSubmitted: "Oct 12, 2026",
+        docFlag: "Incomplete",
+        status: "Incomplete",
+        remarks: "Missing Barangay Seal on Indigency."
+      },
+      {
+        appId: "APP-2026-002",
+        studentId: "2024-00289",
+        studentName: "Maria Clara Santos",
+        programName: "Financial Assistance Grant (Indigency)",
+        dateSubmitted: "Oct 13, 2026",
+        docFlag: "Incomplete",
+        status: "Incomplete",
+        remarks: "Missing parent signature on Application Form."
+      },
+      {
+        appId: "APP-2026-003",
+        studentId: "2024-00415",
+        studentName: "Carlos Miguel Reyes",
+        programName: "CHED Tertiary Education Subsidy (TES)",
+        dateSubmitted: "Oct 14, 2026",
+        docFlag: "Complete",
+        status: "Pending",
+        remarks: "Under review by Coordinator."
+      }
+    ];
+
+    let currentStudent = {
+      id: "2024-00142",
+      name: "Juan Dela Cruz",
+      course: "BS Information Technology (3rd Year)"
+    };
+
+    let selectedProgramId = "SCH-02";
+    let editingRecordIndex = null;
+
+    // LOGIN & AUTHENTICATION
+    function autofillDemoCredentials() {
+      const role = document.getElementById('login-role').value;
+      document.getElementById('login-id').value = role === 'student' ? '2024-00142' : 'EMP-108';
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const role = document.getElementById('login-role').value;
+      document.getElementById('screen-login').classList.add('hidden');
+
+      if (role === 'student') {
+        document.getElementById('screen-student').classList.remove('hidden');
+        document.getElementById('screen-coordinator').classList.add('hidden');
+        switchStudentPage('dashboard');
+      } else {
+        document.getElementById('screen-coordinator').classList.remove('hidden');
+        document.getElementById('screen-student').classList.add('hidden');
+        renderCoordinatorTable();
+      }
+    }
+
+    function logout() {
+      document.getElementById('screen-student').classList.add('hidden');
+      document.getElementById('screen-coordinator').classList.add('hidden');
+      document.getElementById('screen-login').classList.remove('hidden');
+    }
+
+    // STUDENT PORTAL NAVIGATION
+    function switchStudentPage(page) {
+      ['dashboard', 'apply', 'status'].forEach(p => {
+        document.getElementById(`spage-${p}`).classList.add('hidden');
+        document.getElementById(`snav-${p}`).classList.remove('nav-active');
+      });
+      document.getElementById(`spage-${page}`).classList.remove('hidden');
+      document.getElementById(`snav-${page}`).classList.add('nav-active');
+
+      if (page === 'dashboard') renderStudentDashboard();
+      if (page === 'apply') renderScholarshipSelection();
+      if (page === 'status') renderStudentStatusTable();
+    }
+
+    function renderStudentDashboard() {
+      document.getElementById('student-welcome-name').innerText = `Welcome, ${currentStudent.name}`;
+      document.getElementById('student-welcome-meta').innerText = `Student ID: ${currentStudent.id}  •  ${currentStudent.course}  •  AY 2026–2027`;
+
+      const myApps = records.filter(r => r.studentId === currentStudent.id);
+      const approvedCount = myApps.filter(r => r.status === 'Approved').length;
+      const pendingOrInc = myApps.length - approvedCount;
+
+      document.getElementById('kpi-stud-programs').innerText = `${programs.length} Open Programs`;
+      document.getElementById('kpi-stud-apps').innerText = `${myApps.length} Applications`;
+      document.getElementById('kpi-stud-progress').innerText = `${approvedCount} Approved • ${pendingOrInc} In Progress`;
+
+      const feed = document.getElementById('student-notifications-list');
+      feed.innerHTML = myApps.map(app => {
+        if (app.status === 'Approved') {
+          return `<div class="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-lg px-4 py-3 text-xs font-medium">
+                    ✔ <strong>[${app.appId}] ${app.programName}</strong> — APPROVED. ${app.remarks}
+                  </div>`;
+        } else if (app.status === 'Incomplete') {
+          return `<div class="bg-red-50 border border-red-200 text-red-900 rounded-lg px-4 py-3 text-xs font-medium">
+                    ⚠ <strong>[${app.appId}] ${app.programName}</strong> — INCOMPLETE. ${app.remarks}
+                  </div>`;
+        } else {
+          return `<div class="bg-amber-50 border border-amber-200 text-amber-900 rounded-lg px-4 py-3 text-xs font-medium">
+                    ⏳ <strong>[${app.appId}] ${app.programName}</strong> — PENDING REVIEW. ${app.remarks}
+                  </div>`;
+        }
+      }).join('');
+    }
+
+    function renderScholarshipSelection() {
+      const container = document.getElementById('scholarship-list-container');
+      container.innerHTML = programs.map(p => {
+        const isSelected = p.id === selectedProgramId;
+        return `
+          <div class="rounded-xl p-4 border-2 transition shadow-sm ${isSelected ? 'bg-amber-50 border-ubMaroon' : 'bg-white border-gray-200'}">
+            <div class="flex justify-between items-center mb-1.5">
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded uppercase ${p.type === 'Internal' ? 'bg-red-100 text-ubMaroon' : 'bg-blue-100 text-blue-900'}">
+                ${p.type}
+              </span>
+              <span class="text-[11px] text-gray-400 font-bold">${p.id}</span>
+            </div>
+            <h4 class="text-sm font-extrabold text-ubMaroon">${p.name}</h4>
+            <p class="text-xs text-gray-600 mt-1"><strong>• Eligibility:</strong> ${p.eligibility}</p>
+            <p class="text-xs text-gray-600 mt-0.5 mb-3"><strong>• Required:</strong> ${p.requiredDocs}</p>
+            <button type="button" onclick="selectProgram('${p.id}')"
+              class="w-full py-2 rounded-lg text-xs font-extrabold transition ${isSelected ? 'bg-ubMaroon text-ubGold' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}">
+              ${isSelected ? '✓ Currently Selected' : 'Select Program'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      const dropdown = document.getElementById('form-program-select');
+      dropdown.innerHTML = programs.map(p => `<option value="${p.id}" ${p.id === selectedProgramId ? 'selected' : ''}>${p.name} (${p.type})</option>`).join('');
+
+      const activeProg = programs.find(p => p.id === selectedProgramId) || programs[0];
+      document.getElementById('form-dynamic-criteria').innerHTML = `
+        <p class="font-extrabold uppercase mb-1">Checklist for ${activeProg.name}:</p>
+        <p><strong>Eligibility:</strong> ${activeProg.eligibility}</p>
+        <p><strong>Documents Needed:</strong> ${activeProg.requiredDocs}</p>
+      `;
+
+      document.getElementById('form-stud-name').value = currentStudent.name;
+      document.getElementById('form-stud-id').value = `${currentStudent.id} • ${currentStudent.course}`;
+    }
+
+    function selectProgram(id) {
+      selectedProgramId = id;
+      renderScholarshipSelection();
+    }
+
+    function syncSelectedProgramCard() {
+      selectedProgramId = document.getElementById('form-program-select').value;
+      renderScholarshipSelection();
+    }
+
+    function handleApplicationSubmit(e) {
+      e.preventDefault();
+      const prog = programs.find(p => p.id === selectedProgramId);
+      const newAppId = `APP-2026-00${records.length + 1}`;
+
+      records.unshift({
+        appId: newAppId,
+        studentId: currentStudent.id,
+        studentName: currentStudent.name,
+        programName: prog.name,
+        dateSubmitted: "Dec 16, 2026",
+        docFlag: "Complete",
+        status: "Pending",
+        remarks: "Submitted online; queued for Coordinator verification."
+      });
+
+      alert(`Submission Receipt Issued!\nApplication ID: ${newAppId}\nProgram: ${prog.name}`);
+      document.getElementById('online-app-form').reset();
+      switchStudentPage('status');
+    }
+
+    function renderStudentStatusTable() {
+      const myApps = records.filter(r => r.studentId === currentStudent.id);
+      if (myApps.length > 0) {
+        document.getElementById('tracker-highlight-title').innerText = `Live Progress: ${myApps[0].appId} (${myApps[0].programName})`;
+      }
+
+      const tbody = document.getElementById('student-status-tbody');
+      tbody.innerHTML = myApps.map(app => {
+        const rowBg = app.status === 'Approved' ? 'bg-emerald-50' : (app.status === 'Incomplete' ? 'bg-red-50' : 'bg-amber-50');
+        const badgeColor = app.status === 'Approved' ? 'text-emerald-800' : (app.status === 'Incomplete' ? 'text-red-800' : 'text-amber-800');
+        return `
+          <tr class="${rowBg}">
+            <td class="py-3 px-4 border font-extrabold ${badgeColor}">${app.appId}</td>
+            <td class="py-3 px-4 border font-semibold">${app.programName}</td>
+            <td class="py-3 px-4 border text-gray-600">${app.dateSubmitted}</td>
+            <td class="py-3 px-4 border font-bold ${app.docFlag === 'Complete' ? 'text-emerald-700' : 'text-red-700'}">${app.docFlag}</td>
+            <td class="py-3 px-4 border font-extrabold uppercase ${badgeColor}">${app.status}</td>
+            <td class="py-3 px-4 border text-gray-700">${app.remarks}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // COORDINATOR DASHBOARD LOGIC
+    function renderCoordinatorTable() {
+      document.getElementById('ckpi-total').innerText = records.length;
+      document.getElementById('ckpi-pending').innerText = records.filter(r => r.status === 'Pending').length;
+      document.getElementById('ckpi-incomplete').innerText = records.filter(r => r.status === 'Incomplete').length;
+      document.getElementById('ckpi-approved').innerText = records.filter(r => r.status === 'Approved').length;
+
+      const filter = document.getElementById('coord-status-filter').value;
+      const list = filter === 'ALL' ? records : records.filter(r => r.status === filter);
+
+      const tbody = document.getElementById('coord-applications-tbody');
+      tbody.innerHTML = list.map(app => {
+        const idx = records.indexOf(app);
+        const rowBg = app.status === 'Incomplete' ? 'bg-red-50' : (app.status === 'Pending' ? 'bg-amber-50' : 'bg-white');
+        const statusColor = app.status === 'Approved' ? 'text-emerald-700' : (app.status === 'Incomplete' ? 'text-red-700' : 'text-amber-700');
+
+        return `
+          <tr class="${rowBg}">
+            <td class="py-3 px-3 border font-extrabold text-ubMaroon">${app.appId}</td>
+            <td class="py-3 px-3 border font-semibold">${app.studentName} <span class="text-gray-500 font-normal">(${app.studentId})</span></td>
+            <td class="py-3 px-3 border">${app.programName}</td>
+            <td class="py-3 px-3 border font-bold ${app.docFlag === 'Complete' ? 'text-emerald-700' : 'text-red-700'}">
+              ${app.docFlag === 'Incomplete' ? '⚠ Incomplete' : '✔ Complete'}
+            </td>
+            <td class="py-3 px-3 border font-extrabold ${statusColor}">${app.status}</td>
+            <td class="py-3 px-3 border text-center">
+              <button onclick="openVerifyModal(${idx})" class="bg-ubMaroon hover:bg-ubMaroonDark text-ubGold font-bold px-3 py-1.5 rounded text-[11px] shadow">
+                Verify / Edit
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openVerifyModal(idx) {
+      editingRecordIndex = idx;
+      const app = records[idx];
+      document.getElementById('verify-modal-meta').innerHTML = `
+        <p><strong>Application ID:</strong> ${app.appId}</p>
+        <p><strong>Applicant:</strong> ${app.studentName} (${app.studentId})</p>
+        <p><strong>Scholarship Program:</strong> ${app.programName}</p>
+      `;
+      const isComplete = app.docFlag === 'Complete';
+      document.getElementById('vchk-1').checked = isComplete;
+      document.getElementById('vchk-2').checked = isComplete;
+      document.getElementById('vchk-3').checked = true;
+      document.getElementById('verify-status-select').value = app.status;
+      document.getElementById('verify-remarks-input').value = app.remarks;
+      document.getElementById('modal-verify').classList.remove('hidden');
+    }
+
+    function closeVerifyModal() {
+      document.getElementById('modal-verify').classList.add('hidden');
+    }
+
+    function saveVerificationUpdate() {
+      if (editingRecordIndex === null) return;
+      const allChecked = document.getElementById('vchk-1').checked &&
+                         document.getElementById('vchk-2').checked &&
+                         document.getElementById('vchk-3').checked;
+      const newStatus = document.getElementById('verify-status-select').value;
+      const newRemarks = document.getElementById('verify-remarks-input').value;
+
+      records[editingRecordIndex].docFlag = (allChecked && newStatus !== 'Incomplete') ? 'Complete' : 'Incomplete';
+      records[editingRecordIndex].status = newStatus;
+      records[editingRecordIndex].remarks = newRemarks;
+
+      closeVerifyModal();
+      renderCoordinatorTable();
+      alert('Evaluation updated and notification sent to the Student Portal!');
+    }
+
+    // ADD SCHOLARSHIP PROGRAM MODAL
+    function openAddProgramModal() { document.getElementById('modal-add-program').classList.remove('hidden'); }
+    function closeAddProgramModal() { document.getElementById('modal-add-program').classList.add('hidden'); }
+    function handleAddProgram(e) {
+      e.preventDefault();
+      programs.push({
+        id: `SCH-0${programs.length + 1}`,
+        type: document.getElementById('new-prog-cat').value,
+        name: document.getElementById('new-prog-title').value,
+        eligibility: document.getElementById('new-prog-elig').value,
+        requiredDocs: document.getElementById('new-prog-req').value
+      });
+      closeAddProgramModal();
+      alert('New scholarship program published to the Student Portal!');
+    }
+
+    // REGISTER STUDENT MODAL
+    function openRegisterModal() { document.getElementById('modal-register').classList.remove('hidden'); }
+    function closeRegisterModal() { document.getElementById('modal-register').classList.add('hidden'); }
+    function handleRegisterStudent(e) {
+      e.preventDefault();
+      currentStudent = {
+        id: document.getElementById('reg-id').value,
+        name: document.getElementById('reg-name').value,
+        course: document.getElementById('reg-course').value
+      };
+      closeRegisterModal();
+      document.getElementById('screen-login').classList.add('hidden');
+      document.getElementById('screen-student').classList.remove('hidden');
+      switchStudentPage('dashboard');
+    }
+
+    // EXPORT SUMMARY REPORT (CSV)
+    function exportReportCSV() {
+      const headers = ["App ID,Student ID,Student Name,Scholarship Program,Date Submitted,Doc Flag,Status,Remarks"];
+      const rows = records.map(r => `"${r.appId}","${r.studentId}","${r.studentName}","${r.programName}","${r.dateSubmitted}","${r.docFlag}","${r.status}","${r.remarks}"`);
+      const blob = new Blob([headers.concat(rows).join("\n")], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "UB_Scholarship_Summary_Report.csv";
+      link.click();
+    }
+  </script>
+</body>
+</html>
